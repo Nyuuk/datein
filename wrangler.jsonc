@@ -1,0 +1,24 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "datein",
+	"main": "src/worker/index.ts",
+	"compatibility_date": "2025-10-01",
+	"assets": {
+		"directory": "./dist/web",
+		"binding": "ASSETS",
+		"not_found_handling": "single-page-application",
+		"run_worker_first": true
+	},
+	"vars": {
+		"APP_URL": "https://datein.kangoprek.my.id",
+		"REGISTERED_ALLOW": "true"
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "datein-db",
+			"database_id": "f35ee256-47ff-4a6e-ba9c-3680a3431041",
+      "migrations_dir": "migrations"
+		}
+	]
+}

@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="datein hero banner">
+  <!-- Alabaster stationery canvas -->
+  <rect x="0" y="0" width="1200" height="420" rx="20" fill="#FFFDFB" />
+
+  <!-- Subtle hairline stationery grid -->
+  <g stroke="#E2E8F0" stroke-width="1" opacity="0.45">
+    <line x1="80" y1="20" x2="80" y2="400" />
+    <line x1="160" y1="20" x2="160" y2="400" />
+    <line x1="240" y1="20" x2="240" y2="400" />
+    <line x1="320" y1="20" x2="320" y2="400" />
+    <line x1="400" y1="20" x2="400" y2="400" />
+    <line x1="480" y1="20" x2="480" y2="400" />
+    <line x1="560" y1="20" x2="560" y2="400" />
+    <line x1="640" y1="20" x2="640" y2="400" />
+    <line x1="720" y1="20" x2="720" y2="400" />
+    <line x1="800" y1="20" x2="800" y2="400" />
+    <line x1="880" y1="20" x2="880" y2="400" />
+    <line x1="960" y1="20" x2="960" y2="400" />
+    <line x1="1040" y1="20" x2="1040" y2="400" />
+    <line x1="1120" y1="20" x2="1120" y2="400" />
+    <line x1="20" y1="80" x2="1180" y2="80" />
+    <line x1="20" y1="160" x2="1180" y2="160" />
+    <line x1="20" y1="240" x2="1180" y2="240" />
+    <line x1="20" y1="320" x2="1180" y2="320" />
+  </g>
+
+  <!-- Crisp outer stationery frame -->
+  <rect x="16" y="16" width="1168" height="388" rx="14" fill="none" stroke="#E2E8F0" stroke-width="1.5" />
+
+  <!-- Corner rose accent rules -->
+  <path d="M 16 56 V 30 A 14 14 0 0 1 30 16 H 56" fill="none" stroke="#BE123C" stroke-width="3" stroke-linecap="round" />
+  <path d="M 1184 364 V 390 A 14 14 0 0 1 1170 404 H 1144" fill="none" stroke="#E11D48" stroke-width="3" stroke-linecap="round" />
+  <rect x="16" y="16" width="1168" height="6" rx="3" fill="#FFF1F2" opacity="0.85" />
+
+  <!-- Left column: Brand lockup + editorial copy -->
+  <g transform="translate(64, 52) scale(0.45)">
+    <rect x="4" y="4" width="120" height="120" rx="28" fill="#FFFDFB" stroke="#E2E8F0" stroke-width="2" />
+    <path d="M 39 28 H 89 A 4 4 0 0 1 93 32 V 35 A 3.5 3.5 0 0 0 93 42 V 50 H 35 V 42 A 3.5 3.5 0 0 0 35 35 V 32 A 4 4 0 0 1 39 28 Z" fill="#FFF1F2" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round" />
+    <line x1="46" y1="36" x2="66" y2="36" stroke="#BE123C" stroke-width="2.5" stroke-linecap="round" />
+    <line x1="46" y1="42" x2="80" y2="42" stroke="#475569" stroke-width="2" stroke-linecap="round" opacity="0.65" />
+    <rect x="24" y="46" width="80" height="54" rx="8" fill="#FFFFFF" stroke="#0F172A" stroke-width="3" />
+    <path d="M 27 97 L 53 73" fill="none" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round" />
+    <path d="M 101 97 L 75 73" fill="none" stroke="#E2E8F0" stroke-width="2" stroke-linecap="round" />
+    <path d="M 25.5 47.5 L 64 76 L 102.5 47.5" fill="#FFFDFB" stroke="#0F172A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="64" cy="75" r="14" fill="#BE123C" />
+    <circle cx="64" cy="75" r="11" fill="#E11D48" />
+    <path d="M 64 81.2 C 64 81.2 57.2 76.9 57.2 73.1 C 57.2 70.9 58.9 69.3 61 69.3 C 62.3 69.3 63.4 70 64 71.2 C 64.6 70 65.7 69.3 67 69.3 C 69.1 69.3 70.8 70.9 70.8 73.1 C 70.8 76.9 64 81.2 64 81.2 Z" fill="#FFFDFB" />
+  </g>
+
+  <text x="134" y="92" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="38" font-weight="800" letter-spacing="-1.2" fill="#0F172A">datein<tspan fill="#E11D48">.</tspan></text>
+
+  <rect x="266" y="67" width="212" height="26" rx="13" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1" />
+  <circle cx="282" cy="80" r="3.5" fill="#E11D48" />
+  <text x="294" y="84" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.1" fill="#BE123C">UNDANGAN INTERAKTIF</text>
+
+  <!-- Hero Headline & Subtitle -->
+  <text x="64" y="166" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="37" font-weight="800" letter-spacing="-0.9" fill="#0F172A">Ajak orang spesialmu</text>
+  <text x="64" y="212" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="37" font-weight="800" letter-spacing="-0.9" fill="#0F172A">dengan cara yang <tspan fill="#BE123C">berkesan.</tspan></text>
+
+  <text x="64" y="256" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="500" fill="#475569">Interactive JSON-driven date invitations · Cloudflare Workers &amp; D1</text>
+
+  <!-- Editorial feature chips -->
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="12.5" font-weight="600" fill="#0F172A">
+    <rect x="64" y="294" width="150" height="36" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+    <circle cx="84" cy="312" r="4" fill="#E11D48" />
+    <text x="97" y="316.5">6 Tema Kurasi</text>
+
+    <rect x="226" y="294" width="166" height="36" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+    <circle cx="246" cy="312" r="4" fill="#BE123C" />
+    <text x="259" y="316.5">Builder Fleksibel</text>
+
+    <rect x="404" y="294" width="160" height="36" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+    <circle cx="424" cy="312" r="4" fill="#0F172A" />
+    <text x="437" y="316.5">Multi-User &amp; D1</text>
+  </g>
+
+  <!-- Right side: Layered keepsake stationery preview card -->
+  <!-- Offset back keepsake ticket layer -->
+  <g transform="rotate(2.2 912 210)">
+    <rect x="708" y="48" width="424" height="320" rx="18" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1.5" />
+  </g>
+
+  <!-- Front paper card -->
+  <rect x="694" y="52" width="430" height="314" rx="18" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5" />
+
+  <!-- Card top header -->
+  <path d="M 694 70 A 18 18 0 0 1 712 52 H 1106 A 18 18 0 0 1 1124 70 V 96 H 694 Z" fill="#FFFDFB" />
+  <line x1="694" y1="96" x2="1124" y2="96" stroke="#E2E8F0" stroke-width="1.25" />
+
+  <circle cx="718" cy="74" r="6" fill="#BE123C" />
+  <circle cx="718" cy="74" r="2.5" fill="#FFFDFB" />
+  <text x="734" y="78" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="#475569">KEEPSAKE INVITATION</text>
+
+  <rect x="1024" y="62" width="82" height="24" rx="6" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1" />
+  <text x="1065" y="78" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10" font-weight="700" letter-spacing="1" fill="#BE123C">ADMIT TWO</text>
+
+  <!-- Miniature interactive UI prompt preview -->
+  <text x="718" y="124" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700" fill="#0F172A">Sabtu malam ini, kita jalan ke mana?</text>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11.5" font-weight="600">
+    <!-- Selected chip -->
+    <rect x="718" y="140" width="118" height="32" rx="9" fill="#FFF1F2" stroke="#E11D48" stroke-width="1.5" />
+    <circle cx="734" cy="156" r="4" fill="#E11D48" />
+    <text x="745" y="160" fill="#BE123C">Kopi &amp; Buku</text>
+
+    <!-- Unselected chips -->
+    <rect x="846" y="140" width="130" height="32" rx="9" fill="#FFFDFB" stroke="#E2E8F0" stroke-width="1.25" />
+    <text x="862" y="160" fill="#475569">Nonton Bioskop</text>
+
+    <rect x="986" y="140" width="114" height="32" rx="9" fill="#FFFDFB" stroke="#E2E8F0" stroke-width="1.25" />
+    <text x="1002" y="160" fill="#475569">Jalan Sore</text>
+  </g>
+
+  <!-- Perforated ticket divider with side notches -->
+  <line x1="708" y1="192" x2="1110" y2="192" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="5 5" />
+  <line x1="694" y1="184.5" x2="694" y2="199.5" stroke="#FFFDFB" stroke-width="2.5" />
+  <path d="M 694 184 A 8 8 0 0 1 694 200 Z" fill="#FFFDFB" />
+  <path d="M 694 184 A 8 8 0 0 1 694 200" fill="none" stroke="#E2E8F0" stroke-width="1.5" />
+  <line x1="1124" y1="184.5" x2="1124" y2="199.5" stroke="#FFF1F2" stroke-width="2.5" />
+  <path d="M 1124 184 A 8 8 0 0 0 1124 200 Z" fill="#FFF1F2" />
+  <path d="M 1124 184 A 8 8 0 0 0 1124 200" fill="none" stroke="#E2E8F0" stroke-width="1.5" />
+
+  <!-- 6 Official Theme Swatches Section -->
+  <text x="718" y="216" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#475569">6 OFFICIAL INVITATION THEMES</text>
+
+  <!-- Row 1 -->
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif">
+    <rect x="718" y="228" width="186" height="34" rx="8" fill="#FFFDFB" stroke="#E2E8F0" stroke-width="1.25" />
+    <circle cx="735" cy="245" r="7.5" fill="#FB7185" />
+    <text x="750" y="249" font-size="11.5" font-weight="600" fill="#0F172A">Playful Pastel</text>
+    <text x="894" y="248.5" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#475569">#FB7185</text>
+
+    <rect x="914" y="228" width="186" height="34" rx="8" fill="#FFFDFB" stroke="#E2E8F0" stroke-width="1.25" />
+    <circle cx="931" cy="245" r="7.5" fill="#9A5B2F" />
+    <text x="946" y="249" font-size="11.5" font-weight="600" fill="#0F172A">Cozy Coffee</text>
+    <text x="1090" y="248.5" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#475569">#9A5B2F</text>
+
+    <!-- Row 2 -->
+    <rect x="718" y="270" width="186" height="34" rx="8" fill="#FFFDFB" stroke="#E2E8F0" stroke-width="1.25" />
+    <circle cx="735" cy="287" r="7.5" fill="#F59E0B" />
+    <text x="750" y="291" font-size="11.5" font-weight="600" fill="#0F172A">Midnight Cinema</text>
+    <text x="894" y="290.5" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#475569">#F59E0B</text>
+
+    <rect x="914" y="270" width="186" height="34" rx="8" fill="#FFFDFB" stroke="#E2E8F0" stroke-width="1.25" />
+    <circle cx="931" cy="287" r="7.5" fill="#DB2777" />
+    <text x="946" y="291" font-size="11.5" font-weight="600" fill="#0F172A">Pixel Quest</text>
+    <text x="1090" y="290.5" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#475569">#DB2777</text>
+
+    <!-- Row 3 -->
+    <rect x="718" y="312" width="186" height="34" rx="8" fill="#FFFDFB" stroke="#E2E8F0" stroke-width="1.25" />
+    <circle cx="735" cy="329" r="7.5" fill="#EC4899" />
+    <text x="750" y="333" font-size="11.5" font-weight="600" fill="#0F172A">Plushie Cuddle</text>
+    <text x="894" y="332.5" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#475569">#EC4899</text>
+
+    <rect x="914" y="312" width="186" height="34" rx="8" fill="#FFFDFB" stroke="#E2E8F0" stroke-width="1.25" />
+    <circle cx="931" cy="329" r="7.5" fill="#10B981" />
+    <text x="946" y="333" font-size="11.5" font-weight="600" fill="#0F172A">Pocket Pet</text>
+    <text x="1090" y="332.5" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="9" fill="#475569">#10B981</text>
+  </g>
+</svg>
