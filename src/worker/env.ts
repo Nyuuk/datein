@@ -20,5 +20,6 @@ export type AppBindings = {
   Bindings: Env;
   Variables: {
     user: AuthUser;
+    authType: "session" | "api_key";
   };
 };

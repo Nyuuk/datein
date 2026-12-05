@@ -15,7 +15,7 @@
 
 - **Frontend (Web SPA)** dibangun dengan **React 19 + Vite + TypeScript + Tailwind CSS v4 + React Router v7**, di-build ke `./dist/web`, dan disajikan langsung melalui **Cloudflare Workers Static Assets** pada origin yang sama dengan API.
 - **Backend API** berjalan di **Cloudflare Workers** (`src/worker/index.ts`) menggunakan **Hono** sebagai router ringan dan **Zod** untuk validasi request serta skema JSON undangan/respons.
-- **Database** menggunakan **Cloudflare D1** (`datein-db`, binding `DB`) dengan pola **Document/JSON** di atas 3 tabel tipis (`users`, `invites`, `responses`) dan migrasi SQL terversi di folder `migrations/`.
+- **Database** menggunakan **Cloudflare D1** (`datein-db`, binding `DB`) dengan pola **Document/JSON** di atas 4 tabel (`users`, `invites`, `responses`, `api_keys`) dan migrasi SQL terversi di folder `migrations/`.
 
 ```mermaid
 flowchart LR
@@ -151,6 +151,48 @@ flowchart TD
    - `POST /api/public/invites/:slug/respond` mengambil `id` (`invite_id`), `slug`, dan `owner_id` langsung dari hasil query tabel `invites` di sisi server (tidak pernah memercayai field tersebut dari body klien).
 5. **Proteksi Standar Web**:
    - Untuk endpoint mutasi terautentikasi (`POST`, `PUT`, `DELETE` pada `/api/invites*` dan `/api/auth/logout`), tambahkan verifikasi header `Origin` terhadap `APP_URL` sebagai lapisan pertahanan CSRF tambahan di atas `SameSite=Lax`.
+   - Endpoint mutasi `/api/invites*` melewati pemeriksaan `Origin` apabila request diautentikasi via API key (`authType === "api_key"`), sehingga klien programatik dari berbagai domain tidak terkena penolakan CSRF palsu.
+
+### 4.4 API Key Authentication (`migrations/0002_api_keys.sql`)
+
+#### Skema Tabel `api_keys`
+
+```sql
+CREATE TABLE IF NOT EXISTS api_keys (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  key_prefix TEXT NOT NULL,
+  key_hash TEXT NOT NULL UNIQUE,
+  last_used_at TEXT,
+  created_at TEXT NOT NULL
+);
+```
+
+#### Format Token
+
+- Prefix: `di_` + 48 hex chars (**192-bit entropy** via `crypto.getRandomValues(new Uint8Array(24))`)
+- Hashed via `crypto.subtle.digest("SHA-256", ...)` — Workers-compatible Web Crypto only, no PBKDF2
+- Raw token returned ONCE at creation; only `key_hash` (SHA-256 hex) stored in D1
+- `key_prefix` stores first 12 chars (non-secret) for display identification
+- Helper `sha256Hex(input)` exported from `src/worker/repositories/apiKeys.ts` and reused in `src/worker/middleware/auth.ts`
+
+#### Auth Flow
+
+1. `requireAuth` checks `Authorization: Bearer <token>` (case-insensitive) or `X-API-Key: <token>` header first
+2. If the header is present but token is empty/whitespace → `401` immediately (never falls back to session cookie)
+3. If present and non-empty: SHA-256 hash → D1 lookup → `findApiKeyWithUserByHash()`; if invalid/unknown → `401` immediately (no cookie fallback)
+4. `last_used_at` updated via `ctx.waitUntil(promise.catch(()=>{}))` (fire-and-forget) to avoid CPU overhead
+5. If neither `Authorization: Bearer` nor `X-API-Key` header is present: falls through to existing cookie JWT auth
+6. Context var `authType: "session" | "api_key"` set for downstream guard
+
+#### Session-Only Protection
+
+`/api/keys*` endpoints use `requireSessionAuth` middleware which wraps `requireAuth` and returns `403` if `authType === "api_key"`, preventing API key self-replication.
+
+#### CSRF & Origin
+
+Endpoint mutasi `/api/invites*` skip `checkOrigin()` when `authType === "api_key"`. `checkOrigin()` already returns `true` when no `Origin` header is present, so curl/programmatic requests without an `Origin` header pass cleanly regardless.
 
 ---
 
@@ -174,6 +216,7 @@ Meskipun struktur konfigurasi undangan dan jawaban bersifat dokumen JSON, **`dat
 erDiagram
     users ||--o{ invites : "owns"
     users ||--o{ responses : "receives"
+    users ||--o{ api_keys : "owns (ON DELETE CASCADE)"
     invites ||--o{ responses : "collects (ON DELETE CASCADE)"
 
     users {
@@ -205,6 +248,16 @@ erDiagram
         text respondent_name
         text answers_json
         text submitted_at
+    }
+
+    api_keys {
+        text id PK
+        text user_id FK
+        text name
+        text key_prefix
+        text key_hash UK
+        text last_used_at
+        text created_at
     }
 ```
 
@@ -275,15 +328,19 @@ Seluruh endpoint API di-mount pada `src/worker/index.ts` di bawah prefix `/api`.
 | `GET /api/auth/google` | Publik | — | `302` Redirect ke Google OAuth | Set cookie `datein_oauth_state` (`HttpOnly; SameSite=Lax`). |
 | `GET /api/auth/google/callback` | Publik | `?code=...&state=...` | `302` Redirect ke `/dashboard` + set cookie `datein_session` | User baru saat `REGISTERED_ALLOW != "true"` di-redirect ke `/?authError=registration_closed`. |
 | `POST /api/auth/logout` | Publik/Auth | — | `200` `{ ok: true }` | Menghapus cookie `datein_session` (`Max-Age=0`). |
-| `GET /api/auth/me` | Required | Cookie `datein_session` | `200` `{ user: { id, email, name, avatarUrl, createdAt } }` | `401` bila cookie absen/invalid/expired. |
-| `GET /api/invites` | Required | — | `200` `{ invites: InviteSummary[] }` | Filter `WHERE owner_id = ?`, menyertakan agregasi `responseCount`, urut `updated_at DESC`. |
-| `POST /api/invites` | Required | `{ slug, title, theme, config, isActive? }` | `201` `{ invite: InviteDetail }` | Validasi Zod `InviteConfig`, tema valid, slug unik (`409 SLUG_TAKEN`, `400 VALIDATION_ERROR`). |
-| `GET /api/invites/:slug` | Required | Param `slug` | `200` `{ invite: InviteDetail }` | Filter `WHERE slug = ? AND owner_id = ?`; jika bukan milik sendiri -> `404`. |
-| `PUT /api/invites/:slug` | Required | `{ title, theme, config, isActive }` | `200` `{ invite: InviteDetail }` | Filter `WHERE slug = ? AND owner_id = ?`; validasi Zod & tema valid; bukan milik sendiri -> `404`. |
-| `DELETE /api/invites/:slug` | Required | Param `slug` | `200` `{ ok: true }` | Filter `WHERE slug = ? AND owner_id = ?`; `ON DELETE CASCADE` hapus responses terkait; bukan milik sendiri -> `404`. |
-| `GET /api/invites/:slug/responses` | Required | Param `slug` | `200` `{ invite: { slug, title, config }, responses: InviteResponse[] }` | Pastikan invite milik `owner_id`, lalu ambil respons memakai `idx_responses_invite_id` (`ORDER BY submitted_at DESC`). |
+| `GET /api/auth/me` | Session atau API Key | Cookie `datein_session` atau `Authorization: Bearer`/`X-API-Key` | `200` `{ user: { id, email, name, avatarUrl, createdAt } }` | `401` bila header/cookie absen, kosong, atau tidak valid. |
+| `GET /api/invites` | Session atau API Key | — | `200` `{ invites: InviteSummary[] }` | Filter `WHERE owner_id = ?`, menyertakan agregasi `responseCount`, urut `updated_at DESC`. |
+| `POST /api/invites` | Session atau API Key | `{ slug, title, theme, config, isActive? }` | `201` `{ invite: InviteDetail }` | Validasi Zod `InviteConfig`, tema valid, slug unik (`409 SLUG_TAKEN`, `400 VALIDATION_ERROR`). `Origin` check dilewati bila `authType=api_key`. |
+| `GET /api/invites/:slug` | Session atau API Key | Param `slug` | `200` `{ invite: InviteDetail }` | Filter `WHERE slug = ? AND owner_id = ?`; jika bukan milik sendiri -> `404`. |
+| `PUT /api/invites/:slug` | Session atau API Key | `{ title, theme, config, isActive }` | `200` `{ invite: InviteDetail }` | Filter `WHERE slug = ? AND owner_id = ?`; validasi Zod & tema valid; bukan milik sendiri -> `404`. |
+| `DELETE /api/invites/:slug` | Session atau API Key | Param `slug` | `200` `{ ok: true }` | Filter `WHERE slug = ? AND owner_id = ?`; `ON DELETE CASCADE` hapus responses terkait; bukan milik sendiri -> `404`. |
+| `GET /api/invites/:slug/responses` | Session atau API Key | Param `slug` | `200` `{ invite: { slug, title, config }, responses: InviteResponse[] }` | Pastikan invite milik `owner_id`, lalu ambil respons memakai `idx_responses_invite_id` (`ORDER BY submitted_at DESC`). |
 | `GET /api/public/invites/:slug` | Publik | Param `slug` | `200` `{ invite: { slug, title, theme, config, isActive } }` | Hanya jika `is_active = 1` (jika tidak ada / nonaktif -> `404`). **Tanpa** `owner_id`, email, atau respons. |
 | `POST /api/public/invites/:slug/respond` | Publik | `{ respondentName?, answers: AnswersMap }` | `201` `{ id, submittedAt }` | Cek invite aktif (`404` jika nonaktif/tidak ada), validasi `answers` terhadap `config.steps` (`400`), isi `invite_id` & `owner_id` dari server. |
+| `GET /api/keys` | Session-only | Cookie `datein_session` | `200` `{ keys: ApiKeyEntry[] }` | Daftar API key milik user (tanpa `keyHash`). Ditolak dengan `403` jika autentikasi via API key. |
+| `POST /api/keys` | Session-only | `{ name: string }` + `Origin` check | `201` `{ apiKey: { id, name, keyPrefix, createdAt }, key: rawKey }` | Raw key hanya dikembalikan sekali. Maks 20 key per user. |
+| `DELETE /api/keys/:id` | Session-only | Param `id` + `Origin` check | `200` `{ ok: true }` | Filter `WHERE id = ? AND user_id = ?`; `404` jika tidak ditemukan/bukan milik sendiri. |
+| `GET /skill.md` | Publik | — | `200` `text/markdown` | Skill SKILL.md untuk AI agent dengan instruksi instalasi, curl examples, dan schema reference. `Cache-Control: public, max-age=300`. |
 
 ---
 
@@ -515,7 +572,8 @@ datein/
 │   ├── PRD.md                             # Product Requirements Document & Business Rules
 │   └── ARCHITECTURE.md                    # Dokumen arsitektur, kontrak API/Tema, & deployment ini
 ├── migrations/
-│   └── 0001_init.sql                      # Migrasi SQL awal D1 (users, invites, responses + 3 indeks)
+│   ├── 0001_init.sql                      # Migrasi SQL awal D1 (users, invites, responses + 3 indeks)
+│   └── 0002_api_keys.sql                  # Migrasi tabel api_keys + indeks idx_api_keys_user_id
 └── src/
     ├── shared/
     │   ├── theme-contract.ts              # Kontrak TypeScript Theme Engine & konstanta THEME_IDS
@@ -526,24 +584,27 @@ datein/
     │   ├── lib/
     │   │   ├── jwt.ts                     # Sign & verify HS256 via Web Crypto API (crypto.subtle)
     │   │   ├── cookies.ts                 # Helper cookie datein_session & datein_oauth_state
-    │   │   └── config.ts                  # Parser fail-safe isRegistrationAllowed(env)
+    │   │   ├── config.ts                  # Parser fail-safe isRegistrationAllowed(env)
+    │   │   └── skill.ts                   # Generator SKILL.md dinamis dengan THEME_IDS
     │   ├── middleware/
-    │   │   └── auth.ts                    # Middleware requireAuth -> c.set('userId', ...)
+    │   │   └── auth.ts                    # requireAuth (session+API key) & requireSessionAuth
     │   ├── routes/
     │   │   ├── config.ts                  # GET /api/config
     │   │   ├── auth.ts                    # /api/auth/google, callback, logout, me
     │   │   ├── invites.ts                 # CRUD /api/invites & /api/invites/:slug/responses
-    │   │   └── public.ts                  # /api/public/invites/:slug & /respond
+    │   │   ├── public.ts                  # /api/public/invites/:slug & /respond
+    │   │   └── keys.ts                    # GET/POST/DELETE /api/keys (session-only)
     │   └── repositories/
     │       ├── users.ts                   # Query tabel users
     │       ├── invites.ts                 # Query tabel invites (owner_id scoped & public projection)
-    │       └── responses.ts               # Query tabel responses (invite_id & owner_id scoped)
+    │       ├── responses.ts               # Query tabel responses (invite_id & owner_id scoped)
+    │       └── apiKeys.ts                 # Query tabel api_keys + sha256Hex helper
     └── web/                               # Frontend SPA (React 19 + Vite + Tailwind CSS v4 + React Router v7)
         ├── main.tsx                       # Entrypoint React & BrowserRouter
         ├── App.tsx                        # Definisi rute /, /dashboard, /create, /edit/:slug, /d/:slug
         ├── lib/
         │   └── api.ts                     # Typed fetch client untuk /api/*
-        ├── components/                    # UI kit builder, step editor, preview frame, auth guard
+        ├── components/                    # UI kit builder, step editor, preview frame, auth guard, ApiKeysSection
         ├── pages/
         │   ├── LandingPage.tsx            # /
         │   ├── DashboardPage.tsx          # /dashboard

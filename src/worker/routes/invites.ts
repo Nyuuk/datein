@@ -24,7 +24,7 @@ inviteRoutes.get("/", async (c) => {
 });
 
 inviteRoutes.post("/", async (c) => {
-  if (!checkOrigin(c)) {
+  if (c.get("authType") !== "api_key" && !checkOrigin(c)) {
     return c.json({ error: { code: "FORBIDDEN", message: "Origin mismatch" } }, 403);
   }
   const user = c.get("user");
@@ -86,7 +86,7 @@ inviteRoutes.get("/:slug", async (c) => {
 });
 
 inviteRoutes.put("/:slug", async (c) => {
-  if (!checkOrigin(c)) {
+  if (c.get("authType") !== "api_key" && !checkOrigin(c)) {
     return c.json({ error: { code: "FORBIDDEN", message: "Origin mismatch" } }, 403);
   }
   const user = c.get("user");
@@ -122,7 +122,7 @@ inviteRoutes.put("/:slug", async (c) => {
 });
 
 inviteRoutes.delete("/:slug", async (c) => {
-  if (!checkOrigin(c)) {
+  if (c.get("authType") !== "api_key" && !checkOrigin(c)) {
     return c.json({ error: { code: "FORBIDDEN", message: "Origin mismatch" } }, 403);
   }
   const user = c.get("user");

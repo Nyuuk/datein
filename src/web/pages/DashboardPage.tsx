@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { Plus, Copy, ExternalLink, Eye, Edit, Trash2, ToggleLeft, ToggleRight, Check } from "lucide-react";
 import Navbar from "../components/Navbar";
 import ResponsesModal from "../components/ResponsesModal";
+import ApiKeysSection from "../components/ApiKeysSection";
 import { api, ApiError } from "../lib/api";
 import type { ApiInviteSummary } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -214,6 +215,7 @@ export default function DashboardPage() {
             ))}
           </div>
         )}
+        <ApiKeysSection />
       </main>
 
       {responsesSlug && (

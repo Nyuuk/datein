@@ -64,6 +64,21 @@ export interface ApiInviteResponse {
   submittedAt: string;
 }
 
+export interface ApiKeyEntry {
+  id: string;
+  name: string;
+  keyPrefix: string;
+  lastUsedAt: string | null;
+  createdAt: string;
+}
+
+export interface ApiKeyCreated {
+  id: string;
+  name: string;
+  keyPrefix: string;
+  createdAt: string;
+}
+
 export interface ApiPublicInvite {
   slug: string;
   theme: string;
@@ -114,6 +129,15 @@ export const api = {
 
   getPublicInvite: (slug: string) =>
     req<{ invite: ApiPublicInvite }>(`/api/public/invites/${encodeURIComponent(slug)}`),
+
+  listApiKeys: () =>
+    req<{ keys: ApiKeyEntry[] }>("/api/keys"),
+
+  createApiKey: (name: string) =>
+    req<{ apiKey: ApiKeyCreated; key: string }>("/api/keys", json("POST", { name })),
+
+  deleteApiKey: (id: string) =>
+    req<{ ok: boolean }>(`/api/keys/${encodeURIComponent(id)}`, { method: "DELETE" }),
 
   submitResponse: (
     slug: string,

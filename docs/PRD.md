@@ -81,6 +81,7 @@ Menjadikan **datein** sebagai platform ajakan kencan interaktif yang **sangat ek
 | `FR-AUTH-04` | Endpoint publik `GET /api/config` mengembalikan `{ registeredAllow: boolean }` agar antarmuka landing/login dapat menampilkan status pendaftaran (terbuka vs tertutup khusus pengguna terdaftar) secara transparan. | MVP |
 | `FR-AUTH-05` | Endpoint `GET /api/auth/me` mengembalikan profil pengguna terautentikasi (`id`, `email`, `name`, `avatarUrl`, `createdAt`) atau `401 Unauthorized` jika sesi tidak valid/kedaluwarsa. | MVP |
 | `FR-AUTH-06` | Endpoint `POST /api/auth/logout` menghapus cookie `datein_session` secara aman dan mengakhiri sesi di browser pengguna. | MVP |
+| `FR-AUTH-07` | Pengguna terautentikasi dapat membuat, mendaftar, dan menghapus **API Key** (`POST /api/keys`, `GET /api/keys`, `DELETE /api/keys/:id`) untuk memberikan akses programatik ke seluruh endpoint terautentikasi. API Key dikirim via header `Authorization: Bearer <token>` atau `X-API-Key: <token>`. Endpoint `/api/keys*` hanya dapat diakses melalui sesi browser (*session-only*) untuk mencegah replikasi kunci mandiri. Maksimal 20 API key per pengguna. Raw token hanya dikembalikan sekali saat pembuatan. | MVP |
 
 ### 5.2 Manajemen Undangan & Step Builder JSON (`FR-INV`)
 
@@ -229,6 +230,10 @@ flowchart TD
 | **Respons** | `GET /api/invites/:slug/responses` | Owner | Daftar jawaban masuk untuk undangan milik `current_user.id`. |
 | **Publik** | `GET /api/public/invites/:slug` | Publik | Mengambil payload publik undangan aktif (bebas `owner_id`/email/respons). |
 | **Publik** | `POST /api/public/invites/:slug/respond` | Publik | Memvalidasi & menyimpan jawaban responden ke `responses`. |
+| **API Keys** | `GET /api/keys` | Session-only | Daftar API key milik pengguna (tanpa `keyHash`). Ditolak `403` jika auth via API key. |
+| **API Keys** | `POST /api/keys` | Session-only | Membuat API key baru (raw token hanya dikembalikan sekali). Maks 20 key per user. |
+| **API Keys** | `DELETE /api/keys/:id` | Session-only | Mencabut API key (404 jika bukan milik sendiri). |
+| **Agent** | `GET /skill.md` | Publik | Skill SKILL.md untuk AI agent dengan instruksi instalasi dan curl examples. `Cache-Control: public, max-age=300`. |
 
 ---
 
@@ -273,5 +278,5 @@ flowchart TD
 1. **Deployment Tunggal di Cloudflare Workers + Static Assets + D1**: Menggunakan pola `wrangler.jsonc` dengan `main: "src/worker/index.ts"`, `assets` (`directory: "./dist/web"`, `binding: "ASSETS"`, `not_found_handling: "single-page-application"`, `run_worker_first: ["/api/*"]`), dan D1 binding `DB` (`datein-db`). Spesifikasi lengkap tersedia di [Architecture & Deployment](./ARCHITECTURE.md).
 2. **Backend & Validasi**: TypeScript + **Hono** + **Zod** di atas Cloudflare Workers runtime.
 3. **Frontend Stack**: **React 19 + Vite + TypeScript + Tailwind CSS v4 + React Router v7 + Lucide React + `canvas-confetti`**.
-4. **Database Document-Style di Cloudflare D1**: 3 tabel tipis (`users`, `invites`, `responses`) menyimpan `config_json` dan `answers_json`, dipilih dibanding Pure Workers KV demi *strong consistency*, keunikan `slug`/`email`, batas 100k writes/hari, dan fungsi JSON SQLite.
+4. **Database Document-Style di Cloudflare D1**: 4 tabel (`users`, `invites`, `responses`, `api_keys`) — tiga tabel inti menyimpan `config_json` dan `answers_json`, dipilih dibanding Pure Workers KV demi *strong consistency*, keunikan `slug`/`email`, batas 100k writes/hari, dan fungsi JSON SQLite.
 5. **Autentikasi Edge Tanpa Password Lokal**: Google OAuth 2.0 + stateless JWT `HS256` (`crypto.subtle`) dalam cookie `datein_session`, dilengkapi gerbang pendaftaran `REGISTERED_ALLOW` (default fail-safe `"false"`).
